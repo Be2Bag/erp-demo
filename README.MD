@@ -62,8 +62,7 @@
 │   ├── db
 │   │   └── mongo.go
 │   ├── storage
-│   │   ├── cloudflare.go
-│   │   └── supabase.go
+│   │   └── cloudflare.go
 │   └── util
 │       ├── cookie.go
 │       ├── crypto.go

@@ -43,15 +43,6 @@ type EmailConfig struct {
 	Port     int
 }
 
-type SupabaseConfig struct {
-	AccessKey  string
-	SecretKey  string
-	Bucket     string
-	Region     string
-	Endpoint   string
-	PublicBase string
-}
-
 type CloudflareConfig struct {
 	AccessKey     string
 	SecretKey     string
@@ -61,6 +52,10 @@ type CloudflareConfig struct {
 	PublicBaseURL string
 }
 
+type CORSConfig struct {
+	AllowOrigins string
+}
+
 type Config struct {
 	Mongo      MongoConfig
 	Encryption EncryptionConfig
@@ -68,8 +63,8 @@ type Config struct {
 	Hash       HashConfig
 	JWT        JWTConfig
 	Email      EmailConfig
-	Supabase   SupabaseConfig
 	Cloudflare CloudflareConfig
+	CORS       CORSConfig
 }
 
 func LoadConfig() (*Config, error) {
@@ -96,18 +91,13 @@ func LoadConfig() (*Config, error) {
 	cfg.Email.Username = os.Getenv("EMAIL_USERNAME")
 	cfg.Email.Password = os.Getenv("EMAIL_PASSWORD")
 	cfg.Email.From = os.Getenv("EMAIL_FROM")
-	cfg.Supabase.AccessKey = os.Getenv("SUPABASE_ACCESS_KEY")
-	cfg.Supabase.SecretKey = os.Getenv("SUPABASE_SECRET_KEY")
-	cfg.Supabase.Bucket = os.Getenv("SUPABASE_BUCKET")
-	cfg.Supabase.Region = os.Getenv("SUPABASE_REGION")
-	cfg.Supabase.Endpoint = os.Getenv("SUPABASE_ENDPOINT")
-	cfg.Supabase.PublicBase = os.Getenv("SUPABASE_PUBLIC_BASE")
 	cfg.Cloudflare.AccessKey = os.Getenv("CLOUDFLARE_ACCESS_KEY")
 	cfg.Cloudflare.SecretKey = os.Getenv("CLOUDFLARE_SECRET_KEY")
 	cfg.Cloudflare.Bucket = os.Getenv("CLOUDFLARE_BUCKET")
 	cfg.Cloudflare.Region = os.Getenv("CLOUDFLARE_REGION")
 	cfg.Cloudflare.Endpoint = os.Getenv("CLOUDFLARE_ENDPOINT")
 	cfg.Cloudflare.PublicBaseURL = os.Getenv("CLOUDFLARE_PUBLIC_BASE_URL")
+	cfg.CORS.AllowOrigins = os.Getenv("CORS_ALLOW_ORIGINS")
 
 	if cfg.Mongo.URI == "" && cfg.Mongo.Host == "" {
 		viper.SetConfigName("config")
@@ -139,18 +129,20 @@ func LoadConfig() (*Config, error) {
 		cfg.Email.Username = viper.GetString("email.username")
 		cfg.Email.Password = viper.GetString("email.password")
 		cfg.Email.From = viper.GetString("email.from")
-		cfg.Supabase.AccessKey = viper.GetString("supabase.access_key")
-		cfg.Supabase.SecretKey = viper.GetString("supabase.secret_key")
-		cfg.Supabase.Bucket = viper.GetString("supabase.bucket")
-		cfg.Supabase.Region = viper.GetString("supabase.region")
-		cfg.Supabase.Endpoint = viper.GetString("supabase.endpoint")
-		cfg.Supabase.PublicBase = viper.GetString("supabase.public_base")
 		cfg.Cloudflare.AccessKey = viper.GetString("cloudflare.access_key")
 		cfg.Cloudflare.SecretKey = viper.GetString("cloudflare.secret_key")
 		cfg.Cloudflare.Bucket = viper.GetString("cloudflare.bucket")
 		cfg.Cloudflare.Region = viper.GetString("cloudflare.region")
 		cfg.Cloudflare.Endpoint = viper.GetString("cloudflare.endpoint")
 		cfg.Cloudflare.PublicBaseURL = viper.GetString("cloudflare.public_base_url")
+		if cfg.CORS.AllowOrigins == "" {
+			cfg.CORS.AllowOrigins = viper.GetString("cors.allow_origins")
+		}
+	}
+
+	cfg.CORS.AllowOrigins = normalizeAllowOrigins(cfg.CORS.AllowOrigins)
+	if cfg.CORS.AllowOrigins == "" {
+		cfg.CORS.AllowOrigins = "https://www.rkp-media.com,https://audit-logs.vercel.app"
 	}
 
 	if cfg.Mongo.URI == "" {
@@ -167,4 +159,16 @@ func LoadConfig() (*Config, error) {
 	}
 
 	return cfg, nil
+}
+
+func normalizeAllowOrigins(raw string) string {
+	parts := strings.Split(raw, ",")
+	cleaned := make([]string, 0, len(parts))
+	for _, p := range parts {
+		origin := strings.TrimRight(strings.TrimSpace(p), "/")
+		if origin != "" {
+			cleaned = append(cleaned, origin)
+		}
+	}
+	return strings.Join(cleaned, ",")
 }

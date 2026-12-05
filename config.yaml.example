@@ -31,15 +31,6 @@ email:
   password: "" # SMTP password or app password
   from: "" # Sender email address
 
-# Supabase Storage Configuration
-supabase:
-  access_key: ""
-  secret_key: ""
-  bucket: ""
-  region: ""
-  endpoint: ""
-  public_base: ""
-
 # Cloudflare R2 Storage Configuration
 cloudflare:
   access_key: ""
@@ -48,3 +39,7 @@ cloudflare:
   region: "auto"
   endpoint: "" # https://<account_id>.r2.cloudflarestorage.com
   public_base_url: "" # Public URL for accessing files
+
+# CORS Configuration
+cors:
+  allow_origins: "http://localhost:5173" # Comma-separated origins (or set CORS_ALLOW_ORIGINS env var)

@@ -133,7 +133,7 @@ func main() {
 
 	// Enable CORS for your frontend
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "http://localhost:5173,https://www.rkp-media.com,https://audit-logs.vercel.app",
+		AllowOrigins:     cfg.CORS.AllowOrigins,
 		AllowCredentials: true,
 	}))
 

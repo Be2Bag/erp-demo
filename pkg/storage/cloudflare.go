@@ -196,3 +196,15 @@ func (c *CloudflareStorage) GetFileURLByName(key string) (string, error) {
 
 	return "", fmt.Errorf("file not found: %w", lastErr)
 }
+
+func determineContentType(filePath string) string {
+	lower := strings.ToLower(filePath)
+	if strings.HasSuffix(lower, ".jpg") || strings.HasSuffix(lower, ".jpeg") {
+		return "image/jpeg"
+	} else if strings.HasSuffix(lower, ".png") {
+		return "image/png"
+	} else if strings.HasSuffix(lower, ".pdf") {
+		return "application/pdf"
+	}
+	return "application/octet-stream"
+}
